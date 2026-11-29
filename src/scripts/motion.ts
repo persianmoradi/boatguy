@@ -1,5 +1,5 @@
 // Site motion, small on purpose: mobile menu, header shadow, scroll-spy, fade-in on view,
-// in-page links, the hero quick card and the work gallery filter. CSS does the animating; nothing follows the mouse.
+// in-page links, the hero video and quick card, and the work gallery filter. CSS does the animating; nothing follows the mouse.
 import Lenis from 'lenis';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -113,6 +113,21 @@ navLinks.forEach((l) => {
   const s = $(l.hash);
   if (s) spy.observe(s);
 });
+
+// ---------- hero video: started here, never by markup, so reduced motion and Save-Data fetch no video at all and keep the poster.
+// It fades in over the identical first frame once playing, and pauses whenever the hero is off-screen ----------
+const heroVideo = $<HTMLVideoElement>('[data-hero-video]');
+const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+if (heroVideo && !reduced && !saveData) {
+  heroVideo.muted = true;
+  // poster = the picture's own file (already cached), never a second download
+  const img = $<HTMLImageElement>('img', heroVideo.parentElement!);
+  const setPoster = () => img?.currentSrc && (heroVideo.poster = img.currentSrc);
+  img?.complete ? setPoster() : img?.addEventListener('load', setPoster, { once: true });
+  heroVideo.addEventListener('playing', () => heroVideo.classList.add('is-playing'), { once: true });
+  // a refused play (iOS low-power mode) just leaves the poster
+  new IntersectionObserver(([e]) => (e.isIntersecting ? heroVideo.play().catch(() => {}) : heroVideo.pause())).observe(heroVideo);
+}
 
 // ---------- hero quick card: copy into the contact form, then go there. No backend. ----------
 $<HTMLFormElement>('[data-quick]')?.addEventListener('submit', (e) => {
