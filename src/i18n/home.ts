@@ -52,7 +52,7 @@ type Copy = {
   process: { label: string; h2: string; steps: [string, string][]; priceTitle: string; price: string; priceCta: string; guideOpen: string; guideFinal: string };
   work: { label: string; h2: string; lead: string; before: string; after: string; compare: string; filterLabel: string; all: string; categories: Record<WorkCategory, string>; more: string };
   reviews: { label: string; h2: string; note: string; inDanish: string; stars: string; open: string };
-  about: { label: string; h2: string; text: string; areas: string[]; photoAlt: [string, string]; founderRole: string; foundersLabel: string };
+  about: { label: string; h2: string; text: string; areas: string[]; founderRole: string; foundersLabel: string };
   faq: { label: string; h2: string; items: [string, string][] };
   quote: {
     label: string;
@@ -160,7 +160,6 @@ export const home: Record<Lang, Copy> = {
       h2: 'To stiftere, ingen mellemled',
       text: 'TheBoatGuy.dk drives af de to stiftere Branko og Ivan, som selv står for alt arbejdet. Du taler med de samme to personer fra første henvendelse, til din båd er færdig. Vi arbejder i Danmark, Sydsverige og Nordtyskland.',
       areas: ['Danmark', 'Sydsverige', 'Nordtyskland'],
-      photoAlt: ['Branko maskinpolerer et mørkeblåt skrog', 'Glansmåler på et poleret skrog'],
       founderRole: 'Medstifter',
       foundersLabel: 'Stifterne',
     },
@@ -298,7 +297,6 @@ export const home: Record<Lang, Copy> = {
       h2: 'Two founders, no middlemen',
       text: 'TheBoatGuy.dk is run by its two co-founders, Branko and Ivan, who do all the work themselves. You deal with the same two people from your first message until your boat is finished. We work in Denmark, South Sweden and North Germany.',
       areas: ['Denmark', 'South Sweden', 'North Germany'],
-      photoAlt: ['Branko machine-polishing a navy hull', 'Gloss meter reading on a polished hull'],
       founderRole: 'Co-founder',
       foundersLabel: 'The founders',
     },
