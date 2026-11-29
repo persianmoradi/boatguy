@@ -1,7 +1,7 @@
 // Run with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateQuote, staffEmail, customerEmail, FILE_LIMITS } from './quote.ts';
+import { validateQuote, staffEmail, customerEmail, FILE_LIMITS, PRICE_GUIDE, priceHint, priceGuideText } from './quote.ts';
 
 const good = { name: 'Ole', email: 'ole@example.com', location: 'Skovshoved Havn', length: '9,5', services: ['exterior', 'teak'], condition: 'average', lang: 'da' };
 const jpg = (size = 1000) => ({ name: 'a.jpg', type: 'image/jpeg', size });
@@ -44,4 +44,28 @@ test('no estimate or price appears in the emails', () => {
     const mails = [staffEmail(d, 0).text, customerEmail({ ...d, lang }).text].join('\n');
     assert.ok(!/overslag|estimate|kr\./i.test(mails));
   }
+});
+
+test('guide prices are exactly the client\'s figures', () => {
+  assert.deepEqual(PRICE_GUIDE.exterior, { ...PRICE_GUIDE.exterior, kind: 'range', min: 5500, max: 13500 });
+  assert.deepEqual(PRICE_GUIDE.interior, { ...PRICE_GUIDE.interior, kind: 'range', min: 4000, max: 11000 });
+  assert.equal(PRICE_GUIDE.teak.kind, 'onRequest');
+  assert.equal(PRICE_GUIDE.fullBottom.kind, 'inspection');
+  assert.equal(PRICE_GUIDE.antifouling.kind, 'inspection');
+  const p = PRICE_GUIDE.polish;
+  assert.equal(p.kind, 'examples');
+  if (p.kind !== 'examples') return;
+  assert.equal(p.tolerance, 0.1);
+  assert.deepEqual(p.examples.map((e) => [e.boat, e.price]), [['Fairline 31 Fly', 19800], ['Princess 38 Fly', 28800], ['Sealine T50', 53100]]);
+  assert.equal(priceHint('interior', 'da'), '4.000–11.000 kr');
+  assert.equal(priceHint('exterior', 'en'), '5,500–13,500 DKK');
+  assert.equal(priceHint('polish', 'da'), 'Eksempler: Fairline 31 ca. 19.800 kr · Princess 38 ca. 28.800 kr · Sealine T50 ca. 53.100 kr (±10 %, inkl. vask og keramisk coating)');
+});
+
+test('the FAQ price answer is built from the guide figures', () => {
+  const da = priceGuideText('da');
+  for (const f of ['5.500–13.500 kr', '4.000–11.000 kr', 'Fairline 31 ca. 19.800 kr', 'Princess 38 ca. 28.800 kr', 'Sealine T50 ca. 53.100 kr', '±10 %', 'besigtigelse']) assert.ok(da.includes(f), f);
+  const en = priceGuideText('en');
+  for (const f of ['5,500–13,500 DKK', '4,000–11,000 DKK', 'Sealine T50 approx. 53,100 DKK', '±10%', 'on request']) assert.ok(en.includes(f), f);
+  assert.ok(!/[<>]/.test(da + en)); // plain text: it goes into the FAQPage JSON-LD as is
 });

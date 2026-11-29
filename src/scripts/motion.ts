@@ -1,5 +1,5 @@
 // Site motion, small on purpose: mobile menu, header shadow, scroll-spy, fade-in on view,
-// in-page links and the hero quick card. CSS does the animating; nothing follows the mouse.
+// in-page links, the hero quick card and the work gallery filter. CSS does the animating; nothing follows the mouse.
 import Lenis from 'lenis';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -76,6 +76,8 @@ $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
     if (!el) return;
     e.preventDefault();
     setMenu(false, false);
+    // a link to a closed <details> (the guide prices) opens it on arrival
+    if (el instanceof HTMLDetailsElement) el.open = true;
     scrollToEl(el, id);
   }),
 );
@@ -129,6 +131,36 @@ $<HTMLFormElement>('[data-quick]')?.addEventListener('submit', (e) => {
   setTimeout(() => field('name')?.focus({ preventScroll: true }), reduced ? 0 : 500);
 });
 
+// ---------- work gallery: category filter + "show more". Cards are only hidden/shown; the reveal observer above fades them in ----------
+const workList = document.querySelector<HTMLElement>('[data-work-list]');
+const moreBox = document.querySelector<HTMLElement>('[data-work-more]');
+if (workList && moreBox) {
+  const cards = [...workList.querySelectorAll<HTMLElement>('li[data-cat]')];
+  const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const initial = Number(workList.dataset.initial) || 6;
+  let cat = 'all';
+  let expanded = false;
+  const apply = () => {
+    let n = 0;
+    cards.forEach((li, i) => {
+      const show = cat === 'all' ? expanded || i < initial : li.dataset.cat === cat;
+      li.hidden = !show;
+      if (show) li.style.setProperty('--i', String(n++ % 3));
+    });
+    moreBox.hidden = cat !== 'all' || expanded;
+    filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === cat)));
+  };
+  filterBtns.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.filter ?? 'all'; apply(); }));
+  moreBox.querySelector('button')?.addEventListener('click', () => {
+    expanded = true;
+    apply();
+    // keyboard users land on the first new card instead of losing focus with the button
+    cards[initial]?.focus({ preventScroll: true });
+  });
+  document.querySelector<HTMLElement>('[data-work-filters]')?.removeAttribute('hidden');
+  apply();
+}
+
 // ---------- FAQ: browsers without ::details-content get a small height animation instead ----------
 if (!reduced && !CSS.supports('selector(::details-content)')) {
   $$<HTMLDetailsElement>('.faq-item').forEach((d) =>
@@ -147,6 +179,7 @@ if (location.hash.length > 1) {
   const settle = () => {
     let t: HTMLElement | null = null;
     try { t = $(decodeURIComponent(location.hash)); } catch { /* malformed hash: leave it */ }
+    if (t instanceof HTMLDetailsElement) t.open = true;
     t?.scrollIntoView({ behavior: 'instant', block: 'start' }); // scroll-margin-top clears the header
   };
   const done = () => document.fonts.ready.then(() => { settle(); setTimeout(settle, 400); }); // twice: lazy images still nudge the layout right after load

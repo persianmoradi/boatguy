@@ -121,6 +121,9 @@
   .chip .tick { width: 18px; height: 18px; flex: none; border: 1.5px solid var(--color-line); border-radius: 5px; display: grid; place-items: center; color: transparent; transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast); }
   .chip:has(:checked) .tick { background: var(--color-blue-600); border-color: var(--color-blue-600); color: #fff; }
   .chip-pill { justify-content: center; border-radius: 99px; }
+  /* gallery filter: a pill button with a pressed state */
+  .work-filter { font-weight: 500; }
+  .work-filter[aria-pressed="true"] { border-color: var(--color-navy-950); background: var(--color-navy-950); color: #fff; }
 
   /* FAQ accordion: height animates through ::details-content (JS covers browsers without it) */
   .faq-item { background: #fff; border: 1px solid var(--color-line); border-radius: 16px; transition: border-color var(--dur-fast); }
@@ -134,12 +137,33 @@
   .faq-item::details-content { height: 0; opacity: 0; overflow: hidden; transition: height var(--dur-slow) var(--ease), opacity var(--dur-slow) var(--ease), content-visibility var(--dur-slow) allow-discrete; }
   .faq-item[open]::details-content { height: auto; opacity: 1; }
 
-  /* placeholder frame: swap the <Ph> for an <img> of the same aspect when the client's photo arrives */
-  .ph { position: relative; overflow: hidden; border-radius: 16px; background: var(--color-surface); }
-  .ph .tick-tl, .ph .tick-br { position: absolute; width: 10px; height: 10px; border: 0 solid rgb(29 78 160 / 0.4); }
-  .ph .tick-tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
-  .ph .tick-br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
-  .ph-label { position: absolute; left: 14px; bottom: 12px; right: 28px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-blue-600); }
+  /* service card without a photo yet (interior): a quiet drawn header in the same 3:2 frame as the photos */
+  .svc-blank { position: relative; background: radial-gradient(120% 90% at 30% 20%, #fff 0%, var(--color-blue-50) 45%, var(--color-surface) 100%); }
+  .svc-blank::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(29 78 160 / 0.05) 0 1px, transparent 1px 28px); }
+  /* co-founder portrait slot (4:5): a navy tonal block with a waterline and a large initial until the real portrait arrives */
+  .founder-portrait { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-card); background: radial-gradient(120% 80% at 70% 15%, var(--color-navy-800) 0%, var(--color-navy-950) 70%); isolation: isolate; }
+  .founder-portrait::before { content: ""; position: absolute; inset: auto 0 0 0; height: 34%; z-index: -1; background: repeating-linear-gradient(180deg, rgb(122 162 227 / 0.16) 0 1px, transparent 1px 9px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 70%); mask-image: linear-gradient(180deg, transparent, #000 70%); }
+  .founder-portrait::after { content: ""; position: absolute; left: 0; right: 0; top: 66%; height: 1px; background: rgb(255 255 255 / 0.22); }
+  .founder-initial { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-weight: 600; font-size: clamp(5rem, 3rem + 9vw, 11rem); line-height: 1; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.32); user-select: none; }
+  .founder-rule { width: 28px; height: 3px; border-radius: 2px; background: var(--color-red-600); }
+  .founder-name { font-weight: 600; font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3rem); line-height: 1; letter-spacing: -0.035em; color: var(--color-navy-950); }
+
+  /* compact quote form */
+  .quote-form .label { margin-bottom: 4px; }
+  .quote-form .field { min-height: 44px; }
+  .quote-form .err { margin-top: 4px; font-size: 0.8125rem; }
+  .guide-link { font-size: 0.8125rem; line-height: 1.5; color: var(--color-muted); text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 3px; transition: color var(--dur-fast), text-decoration-color var(--dur-fast); }
+  @media (hover: hover) { .guide-link:hover { color: var(--color-blue-600); text-decoration-color: currentColor; } }
+  .chip-sm { gap: 8px; min-height: 44px; padding: 6px 10px; font-size: 0.875rem; line-height: 1.2; }
+  .chip-sm .tick { width: 16px; height: 16px; border-radius: 4px; }
+  /* segmented control: three radios in one track */
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border: 1px solid var(--color-line); border-radius: var(--radius-input); background: var(--color-paper); }
+  .seg label { display: grid; place-items: center; min-height: 36px; padding: 0 8px; border-radius: 9px; font-size: 0.875rem; font-weight: 500; color: var(--color-muted); cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+  @media (hover: hover) { .seg label:hover { color: var(--color-ink); } }
+  .seg label:has(:checked) { background: #fff; color: var(--color-navy-950); font-weight: 600; box-shadow: 0 1px 2px rgb(6 20 46 / 0.08), 0 0 0 1px var(--color-line); }
+  .seg label:has(:focus-visible) { outline: 2px solid var(--color-blue-600); outline-offset: 1px; }
+  .upload-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 12px 5px 6px; border: 1px dashed var(--color-line); border-radius: var(--radius-input); cursor: pointer; transition: border-color var(--dur-fast), background-color var(--dur-fast); }
+  @media (hover: hover) { .upload-row:hover { border-color: var(--color-blue-600); background: var(--color-blue-50); } }
 
   .skip { position: fixed; left: 16px; top: -80px; z-index: 200; background: #fff; color: var(--color-blue-600); padding: 12px 16px; border-radius: 12px; font-weight: 600; box-shadow: var(--shadow-lift); }
   .skip:focus { top: 16px; }

@@ -1,6 +1,6 @@
 # TheBoatGuy.dk
 
-> TheBoatGuy.dk is a boat care company serving Denmark, South Sweden and North Germany. It is run by two co-founders who do all the work themselves. Services: gelcoat sanding and polishing, full bottom treatment, bottom painting (antifouling), interior cleaning, exterior cleaning and washing, and teak cleaning. 11+ years of experience; all work carries a workmanship guarantee.
+> TheBoatGuy.dk is a boat care company serving Denmark, South Sweden and North Germany. It is owned and run by two co-founders, Branko and Ivan, who do all the work themselves. Services: gelcoat sanding and polishing, full bottom treatment, bottom painting (antifouling), interior cleaning, exterior cleaning and washing, and teak cleaning. 11+ years of experience; all work carries a workmanship guarantee.
 
 TheBoatGuy.dk (Danish: bådpleje, bådpolering, bundmaling, bundbehandling) is based at Bella Center, 2300 København S, Denmark. The site is in Danish and English.
 
@@ -32,17 +32,27 @@ TheBoatGuy.dk (Danish: bådpleje, bådpolering, bundmaling, bundbehandling) is b
 
 ## Pricing
 
-There is no price list or online calculator. Once the customer has provided the vessel's details and current condition, TheBoatGuy.dk prepares a proposed scope of work and a preliminary estimate.
+There is no online calculator. Guide prices in DKK, from TheBoatGuy.dk; the final price is set after inspection:
+
+- Exterior cleaning & washing (seasonal wash incl. drying): 5,500–13,500 DKK, depending on boat size and condition.
+- Interior cleaning: 4,000–11,000 DKK, depending on boat size and condition of the interior.
+- Teak cleaning: price on request, after assessing the amount and condition of the teak.
+- Full bottom treatment: price after inspection.
+- Bottom painting (antifouling): price after inspection.
+- Gelcoat sanding & polishing: examples from real estimates, each ±10%, including two-step polish, ceramic shampoo wash and 7H ceramic coating: Fairline 31 Fly approx. 19,800 DKK; Princess 38 Fly approx. 28,800 DKK; Sealine T50 approx. 53,100 DKK.
+
+Once the customer has provided the vessel's details and current condition, TheBoatGuy.dk prepares a proposed scope of work and a preliminary estimate.
 
 ## How it works
 
 1. Send the boat's details and current condition.
 2. Receive a proposed scope of work and a preliminary estimate.
-3. The two co-founders do the work.
+3. The two co-founders, Branko and Ivan, do the work themselves.
 4. A final inspection is done together with the customer before handover.
 
 ## Frequently asked questions
 
-- How do I get a price? Provide the vessel's details and current condition via the quote form; a proposed scope of work and a preliminary estimate follow.
+- Are there guide prices? Yes, see Pricing above; the final price is set after inspection.
+- How do I get a price? Send the quote form with the boat's details and current condition; a proposed scope of work and a preliminary estimate follow. Guide prices: seasonal wash 5,500–13,500 DKK; interior cleaning 4,000–11,000 DKK; polishing examples Fairline 31 approx. 19,800 DKK, Princess 38 approx. 28,800 DKK, Sealine T50 approx. 53,100 DKK (each ±10%, incl. wash and ceramic coating); teak cleaning on request; bottom treatment and antifouling after inspection. The final price is set after inspection.
 - Is the work guaranteed? Yes, all work carries a workmanship guarantee.
 - What do you need to know about the boat? Make and model, length, harbour and current condition. Photos help.

@@ -2,22 +2,36 @@
 import Layout from '../../layouts/Layout.astro';
 import Btn from '../../components/Btn.astro';
 import BeforeAfter from '../../components/BeforeAfter.astro';
-import Ph from '../../components/Ph.astro';
 import Icon from '../../components/Icon.astro';
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { WORK, WORK_CATEGORIES, WORK_INITIAL } from '../../lib/work';
+import type { ServiceKey } from '../../lib/quote';
+import heroImg from '../../assets/photos/site/hero.jpg';
+import aboutWork from '../../assets/photos/site/about-work.jpg';
+import aboutMeter from '../../assets/photos/site/about-meter.jpg';
+import svcPolish from '../../assets/photos/site/service-polish.jpg';
+import svcFullBottom from '../../assets/photos/site/service-fullbottom.jpg';
+// antifouling card: the finished blue bottom from the bottom-02 job
+import svcAntifouling from '../../assets/photos/bottom/bottom-02-after.jpg';
+import svcExterior from '../../assets/photos/site/service-exterior.jpg';
+import svcTeak from '../../assets/photos/site/service-teak.jpg';
 import { languages, type Lang } from '../../i18n/ui';
-import { home, PHONE, PHONE_HREF, EMAIL, ADDRESS, INSTAGRAM_URL, FACEBOOK_URL, TRUSTPILOT_URL } from '../../i18n/home';
+import { home, PHONE, PHONE_HREF, EMAIL, ADDRESS, INSTAGRAM_URL, FACEBOOK_URL, TRUSTPILOT_URL, REVIEWS, FOUNDERS } from '../../i18n/home';
+import { PRICE_GUIDE, priceHint, formatKr } from '../../lib/quote';
 
 export const getStaticPaths = () => languages.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
 const c = home[lang];
 const q = c.quote;
 const addressLine = `${ADDRESS.street}, ${ADDRESS.postalCode} ${ADDRESS.city}`;
-// CLIENT SLOT: each pair is a placeholder until the client's own photos arrive.
-const work = c.work.projects.map((title) => ({ title, before: '/placeholders/before.svg', after: '/placeholders/after.svg' }));
+// service card headers; interior has no photo yet and gets a drawn header in the same frame
+const servicePhotos: Partial<Record<ServiceKey, ImageMetadata>> = { polish: svcPolish, fullBottom: svcFullBottom, antifouling: svcAntifouling, exterior: svcExterior, teak: svcTeak };
+const filters = [['all', c.work.all], ...WORK_CATEGORIES.map((k) => [k, c.work.categories[k]])] as const;
 const textFields = [
   ['name', 'text', true, 'name'],
-  ['email', 'email', true, 'email'],
   ['phone', 'tel', false, 'tel'],
+  ['email', 'email', true, 'email'],
   ['model', 'text', false, 'off'],
   ['length', 'text', true, 'off'],
   ['location', 'text', true, 'off'],
@@ -28,6 +42,16 @@ const sideRows = [
   ['pin', addressLine, ''],
   ['clock', c.footer.hours, ''],
 ] as const;
+// guide prices for the pricing card: one row per service, the client's own figures only
+const kr = (n: number) => (lang === 'da' ? `${formatKr(n, lang)} kr` : `${formatKr(n, lang)} DKK`);
+const guideRows = c.services.items.map((s) => {
+  const g = PRICE_GUIDE[s.key];
+  const lines = g.kind === 'examples' ? g.examples.map((e) => `${e.boat} · ${lang === 'da' ? 'ca.' : 'approx.'} ${kr(e.price)}`) : [priceHint(s.key, lang)];
+  return { title: s.title, lines, note: 'note' in g ? g.note[lang] : '' };
+});
+const reviewDate = new Intl.DateTimeFormat(lang === 'da' ? 'da-DK' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// Trustpilot-style star: white star on a green square
+const starPath = 'M12 4.2l2.2 4.9 5.3.5-4 3.6 1.2 5.2L12 15.7l-4.7 2.7 1.2-5.2-4-3.6 5.3-.5z';
 ---
 <Layout lang={lang}>
   <!-- ================= HERO ================= -->
@@ -64,7 +88,10 @@ const sideRows = [
       </div>
 
       <div class="lg:col-span-5 lg:row-span-1 lg:row-start-1" data-fade>
-        <Ph ratio="4/3" label={c.hero.photo} class="max-md:max-h-[320px] md:!aspect-[16/9] lg:!aspect-auto lg:h-full lg:min-h-[420px] !rounded-[24px] w-full" />
+        <div class="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-surface max-md:max-h-[320px] md:aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-[420px]">
+          <Picture src={heroImg} alt={c.hero.photoAlt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1024px) 760px, 92vw"
+            loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover object-[60%_50%]" />
+        </div>
       </div>
 
       <dl class="grid grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-8 lg:col-span-12 lg:grid-cols-4 lg:gap-0">
@@ -88,9 +115,17 @@ const sideRows = [
       </div>
       <ul class="mt-10 grid gap-5 sm:grid-cols-2 md:mt-12 lg:grid-cols-3 lg:gap-6">
         {c.services.items.map((s, i) => (
-          <li class="card card-hover" data-reveal style={`--i:${i % 3}`}>
-            <span class="icon-tile"><Icon name={s.key} /></span>
-            <h3 class="t-h3 mt-5">{s.title}</h3>
+          <li class="card card-hover overflow-hidden" data-reveal style={`--i:${i % 3}`}>
+            <div class="relative -mx-6 -mt-6 aspect-[3/2] overflow-hidden bg-surface md:-mx-7 md:-mt-7">
+              {servicePhotos[s.key] ? (
+                <Picture src={servicePhotos[s.key]!} alt={c.services.photoAlt[s.key] ?? ''} formats={['avif', 'webp']} widths={[400, 600, 800]}
+                  sizes="(min-width: 1248px) 384px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+              ) : (
+                <div class="svc-blank h-full w-full" aria-hidden="true"><Icon name={s.key} size={72} class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-blue-600/35" /></div>
+              )}
+            </div>
+            <span class="icon-tile relative -mt-7 ring-4 ring-white"><Icon name={s.key} /></span>
+            <h3 class="t-h3 mt-4">{s.title}</h3>
             <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">{s.text}</p>
           </li>
         ))}
@@ -123,6 +158,26 @@ const sideRows = [
           </div>
         </div>
         <Btn href="#contact" variant="secondary" label={c.process.priceCta} arrow class="w-full md:w-auto" />
+        <div class="md:col-span-2">
+          <!-- guide prices: closed by default; links to #prices open it (motion.ts) -->
+          <details id="prices" class="faq-item scroll-mt-[calc(var(--header-h)+16px)]">
+            <summary>{c.process.guideOpen}<Icon name="chevron" size={20} /></summary>
+            <div class="px-5 pb-5">
+              <dl class="divide-y divide-line border-y border-line">
+                {guideRows.map((g) => (
+                  <div class="grid gap-1 py-3 sm:grid-cols-[minmax(0,16rem)_1fr] sm:gap-6">
+                    <dt class="font-semibold">{g.title}</dt>
+                    <dd>
+                      {g.lines.map((l) => <span class="block tabular-nums">{l}</span>)}
+                      {g.note && <span class="t-small mt-0.5 block text-muted">{g.note}</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p class="t-small mt-3 text-muted">{c.process.guideFinal}</p>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   </section>
@@ -135,37 +190,57 @@ const sideRows = [
         <h2 id="work-h2" class="t-h2 mt-3">{c.work.h2}</h2>
         <p class="t-lead mt-4">{c.work.lead}</p>
       </div>
-      <ul class="mt-10 grid gap-6 md:mt-12 md:grid-cols-2">
-        {work.map((w, i) => (
-          <li data-reveal style={`--i:${i}`}>
-            <BeforeAfter before={w.before} after={w.after} beforeAlt={c.work.placeholderAlt[0]} afterAlt={c.work.placeholderAlt[1]} beforeLabel={c.work.before} afterLabel={c.work.after} compareLabel={`${c.work.compare}: ${w.title}`} class="aspect-[4/3]" />
-            <p class="t-h3 mt-4">{w.title}</p>
+      <!-- filter + show more are shown by motion.ts; without JS every pair is listed -->
+      <div class="mt-8 flex flex-wrap gap-2 md:mt-10" role="group" aria-label={c.work.filterLabel} data-work-filters hidden>
+        {filters.map(([key, label]) => (
+          <button type="button" class="chip chip-pill work-filter" aria-pressed={key === 'all' ? 'true' : 'false'} aria-controls="work-list" data-filter={key}>{label}</button>
+        ))}
+      </div>
+      <ul id="work-list" class="mt-6 grid gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-3" data-work-list data-initial={WORK_INITIAL}>
+        {WORK.map((w, i) => (
+          <li data-reveal data-cat={w.category} tabindex="-1" class="outline-offset-4" style={`--i:${i % 3}`}>
+            <BeforeAfter before={w.before} after={w.after} beforeAlt={w.alt[lang].before} afterAlt={w.alt[lang].after} beforeLabel={c.work.before} afterLabel={c.work.after} compareLabel={`${c.work.compare}: ${w.alt[lang].after}`} />
+            <p class="t-small mt-3 font-semibold uppercase tracking-[0.08em] text-muted">{c.work.categories[w.category]}</p>
           </li>
         ))}
       </ul>
+      <div class="mt-10 flex justify-center" data-work-more hidden><Btn variant="secondary" label={c.work.more} /></div>
     </div>
   </section>
 
   <!-- ================= REVIEWS ================= -->
-  <section id="reviews" class="bg-blue-50 py-14 md:py-[72px]" aria-labelledby="reviews-h2">
-    <div class="wrap text-center" data-reveal>
-      <p class="t-eyebrow justify-center">{c.reviews.label}</p>
-      <h2 id="reviews-h2" class="t-h2 mt-3">{c.reviews.h2}</h2>
-      <div class="card mx-auto mt-8 max-w-[560px]">
-        <div class="flex justify-center gap-1 text-blue-600">{[0, 1, 2, 3, 4].map(() => <Icon name="star" size={22} />)}</div>
-        <h3 class="t-h3 mt-4">{c.reviews.title}</h3>
-        <p class="mt-2 text-muted">{c.reviews.text}</p>
-        {TRUSTPILOT_URL
-          ? <Btn href={TRUSTPILOT_URL} rel="noopener" variant="secondary" label={c.reviews.open} class="mt-5" />
-          : <span class="mt-5 inline-flex min-h-11 items-center rounded-full border border-line bg-paper px-5 text-sm font-semibold text-muted">Trustpilot</span>}
+  <section id="reviews" class="section bg-blue-50" aria-labelledby="reviews-h2">
+    <div class="wrap">
+      <div data-reveal>
+        <p class="t-eyebrow">{c.reviews.label}</p>
+        <h2 id="reviews-h2" class="t-h2 mt-3 max-w-[22ch]">{c.reviews.h2}</h2>
+        {c.reviews.inDanish && <p class="t-small mt-3 text-muted">{c.reviews.inDanish}</p>}
       </div>
+      <ul class="mt-10 grid gap-5 md:mt-12 md:grid-cols-2 lg:gap-6">
+        {REVIEWS.map((r, i) => (
+          <li class="card flex flex-col" data-reveal style={`--i:${i % 2}`}>
+            <span class="flex gap-0.5" role="img" aria-label={c.reviews.stars.replace('{n}', String(r.rating))}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill={n <= r.rating ? '#00b67a' : '#dcdce6'} /><path d={starPath} fill="#fff" /></svg>
+              ))}
+            </span>
+            <div lang="da">
+              <h3 class="t-h3 mt-4">{r.title}</h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">{r.text}</p>
+            </div>
+            <p class="t-small mt-auto pt-5"><span class="font-semibold">{r.name}</span> · <time datetime={r.date} class="text-muted">{reviewDate.format(new Date(r.date))}</time></p>
+          </li>
+        ))}
+      </ul>
+      <p class="t-small mt-6 text-muted">{c.reviews.note}</p>
+      {TRUSTPILOT_URL && <Btn href={TRUSTPILOT_URL} rel="noopener" variant="secondary" label={c.reviews.open} class="mt-5" />}
     </div>
   </section>
 
   <!-- ================= ABOUT ================= -->
   <section id="about" class="section bg-white" aria-labelledby="about-h2">
-    <div class="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div data-reveal>
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-10">
+      <div class="lg:col-span-5 lg:col-start-1 lg:row-start-1" data-reveal>
         <p class="t-eyebrow">{c.about.label}</p>
         <h2 id="about-h2" class="t-h2 mt-3">{c.about.h2}</h2>
         <p class="t-lead mt-5">{c.about.text}</p>
@@ -173,9 +248,22 @@ const sideRows = [
           {c.about.areas.map((a) => <li class="rounded-full border border-line px-4 py-2 text-sm font-medium">{a}</li>)}
         </ul>
       </div>
-      <div class="grid grid-cols-2 gap-4 md:gap-6" data-reveal>
-        <Ph ratio="4/5" label={c.about.photo} class="!rounded-[20px]" />
-        <Ph ratio="4/5" label={c.about.photo} class="!rounded-[20px] md:mt-6" />
+      <!-- CLIENT SLOT: each .founder-portrait is a 4:5 frame; swap its contents for a <Picture> (object-cover) when the portraits arrive -->
+      <ul class="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:self-center" aria-label={c.about.foundersLabel}>
+        {FOUNDERS.map((name, i) => (
+          <li data-reveal style={`--i:${i}`} class:list={[i === 1 && 'sm:mt-10']}>
+            <div class="founder-portrait" aria-hidden="true"><span class="founder-initial">{name[0]}</span></div>
+            <span class="founder-rule mt-5 block" aria-hidden="true"></span>
+            <p class="founder-name mt-3">{name}</p>
+            <p class="t-small mt-1 font-semibold uppercase tracking-[0.12em] text-muted">{c.about.founderRole}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="grid grid-cols-2 gap-4 lg:col-span-5 lg:col-start-1 lg:row-start-2" data-reveal>
+        {[aboutWork, aboutMeter].map((src, i) => (
+          <Picture src={src} alt={c.about.photoAlt[i]} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 1248px) 230px, (min-width: 1024px) 19vw, 46vw"
+            loading="lazy" decoding="async" class="aspect-[4/3] h-auto w-full rounded-[16px] bg-surface object-cover" />
+        ))}
       </div>
     </div>
   </section>
@@ -207,14 +295,14 @@ const sideRows = [
         <p class="t-lead mt-4">{q.lead}</p>
       </div>
       <div class="mt-10 grid gap-6 lg:grid-cols-12 lg:items-start">
-        <form class="relative rounded-[24px] border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8 lg:col-span-7 lg:p-10" action="/api/quote" method="post" enctype="multipart/form-data" novalidate data-quote
+        <form class="quote-form relative rounded-[24px] border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-7 lg:col-span-7 lg:p-8" action="/api/quote" method="post" enctype="multipart/form-data" novalidate data-quote
           data-lang={lang} data-email={EMAIL} data-subject={q.subject} data-errors={JSON.stringify(q.errors)} data-msgs={JSON.stringify({ sending: q.sending, fail: q.fail, fallback: q.fallback, remove: q.remove })}>
           <input type="hidden" name="lang" value={lang} />
           <!-- spam trap: hidden from people, filled in by bots -->
           <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label></div>
 
           <div data-quote-body>
-            <div class="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+            <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               {textFields.map(([key, type, req, ac]) => (
                 <div>
                   <label for={`q-${key}`} class="label">{q.fields[key]}{req && <span class="text-red-600" aria-hidden="true"> *</span>}</label>
@@ -226,41 +314,47 @@ const sideRows = [
               ))}
             </div>
 
-            <fieldset class="mt-6" aria-describedby="q-services-err">
-              <legend class="label">{q.services}<span class="text-red-600" aria-hidden="true"> *</span></legend>
-              <div class="mt-2 grid gap-2 sm:grid-cols-2">
+            <fieldset class="mt-5" aria-describedby="q-services-err">
+              <!-- floated legend: a normal box, so the guide-price link can sit on the same line -->
+              <legend class="label float-left">{q.services}<span class="text-red-600" aria-hidden="true"> *</span></legend>
+              <a href="#prices" class="guide-link float-right ml-4">{q.guideLink}</a>
+              <div class="clear-both grid grid-cols-2 gap-2 min-[900px]:grid-cols-3">
                 {c.services.items.map((s) => (
-                  <label class="chip"><input class="sr-only" type="checkbox" name="services" value={s.key} /><span class="tick" aria-hidden="true"><Icon name="check" size={14} /></span>{s.title}</label>
+                  <label class="chip chip-sm"><input class="sr-only" type="checkbox" name="services" value={s.key} /><span class="tick" aria-hidden="true"><Icon name="check" size={12} /></span><span class="min-w-0">{s.title}</span></label>
                 ))}
               </div>
               <p id="q-services-err" class="err" data-err-for="services" aria-live="polite"></p>
             </fieldset>
 
-            <fieldset class="mt-6">
-              <legend class="label">{q.condition}</legend>
-              <div class="mt-2 grid grid-cols-3 gap-2">
-                {(Object.entries(q.conditions) as [string, string][]).map(([v, label]) => (
-                  <label class="chip chip-pill"><input class="sr-only" type="radio" name="condition" value={v} checked={v === 'average'} />{label}</label>
-                ))}
+            <div class="mt-5 grid gap-x-4 gap-y-4 sm:grid-cols-2">
+              <fieldset>
+                <legend class="label">{q.condition}</legend>
+                <div class="seg">
+                  {(Object.entries(q.conditions) as [string, string][]).map(([v, label]) => (
+                    <label><input class="sr-only" type="radio" name="condition" value={v} checked={v === 'average'} />{label}</label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div>
+                <label for="q-photos" class="label">{q.photos}</label>
+                <input id="q-photos" name="photos" type="file" accept="image/*,.heic,.heif" multiple class="peer sr-only" aria-describedby="q-photos-hint q-photos-err" />
+                <!-- the visible drop row: a second label for the same input, so the whole row opens the picker -->
+                <label for="q-photos" class="upload-row peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600">
+                  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M7 2v10M2 7h10" /></svg></span>
+                  <span id="q-photos-hint" class="min-w-0 text-[0.8125rem] leading-snug text-muted">{q.photosHint}</span>
+                </label>
               </div>
-            </fieldset>
+            </div>
+            <ul class="mt-3 flex flex-wrap gap-3 empty:hidden" data-photo-list></ul>
+            <p id="q-photos-err" class="err" data-err-for="photos" aria-live="polite"></p>
 
-            <div class="mt-6">
+            <div class="mt-5">
               <label for="q-message" class="label">{q.fields.message}</label>
-              <textarea id="q-message" name="message" rows="4" enterkeyhint="send" autocapitalize="sentences" class="field"></textarea>
+              <textarea id="q-message" name="message" rows="3" enterkeyhint="send" autocapitalize="sentences" class="field"></textarea>
             </div>
 
-            <div class="mt-6">
-              <label for="q-photos" class="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line px-6 py-6 text-center transition-colors hover:border-blue-600 hover:bg-blue-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-600">
-                <span class="t-h3">{q.photos}</span>
-                <span class="text-sm text-muted">{q.photosHint}</span>
-                <input id="q-photos" name="photos" type="file" accept="image/*,.heic,.heif" multiple class="sr-only" aria-describedby="q-photos-err" />
-              </label>
-              <ul class="mt-3 flex flex-wrap gap-3" data-photo-list></ul>
-              <p id="q-photos-err" class="err" data-err-for="photos" aria-live="polite"></p>
-            </div>
-
-            <div class="mt-8 flex flex-wrap items-center gap-4">
+            <div class="mt-5 flex flex-wrap items-center gap-4">
               <Btn type="submit" label={q.submit} arrow class="w-full sm:w-auto" />
               <p class="text-sm text-muted" role="status" data-quote-status></p>
             </div>

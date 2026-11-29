@@ -2,6 +2,74 @@
 export const SERVICE_KEYS = ['polish', 'fullBottom', 'antifouling', 'interior', 'exterior', 'teak'] as const;
 export type ServiceKey = (typeof SERVICE_KEYS)[number];
 export type Condition = 'good' | 'average' | 'poor';
+
+// Guide prices: the client's own figures, shown as hints only. No calculator, no totals, never in the emails.
+type Text = { da: string; en: string };
+export type PriceGuide =
+  | { kind: 'range'; min: number; max: number; note: Text }
+  | { kind: 'inspection' }
+  | { kind: 'onRequest'; note: Text }
+  | { kind: 'examples'; tolerance: number; note: Text; examples: { boat: string; short: string; price: number }[] };
+export const PRICE_GUIDE: Record<ServiceKey, PriceGuide> = {
+  polish: {
+    kind: 'examples',
+    tolerance: 0.1,
+    note: {
+      da: 'Eksempler fra rigtige overslag, hver ±10 %, inkl. to-trins polering, keramisk shampoovask og 7H keramisk coating.',
+      en: 'Examples from real estimates, each ±10%, including two-step polish, ceramic shampoo wash and 7H ceramic coating.',
+    },
+    examples: [
+      { boat: 'Fairline 31 Fly', short: 'Fairline 31', price: 19800 },
+      { boat: 'Princess 38 Fly', short: 'Princess 38', price: 28800 },
+      { boat: 'Sealine T50', short: 'Sealine T50', price: 53100 },
+    ],
+  },
+  fullBottom: { kind: 'inspection' },
+  antifouling: { kind: 'inspection' },
+  interior: { kind: 'range', min: 4000, max: 11000, note: { da: 'Afhænger af bådens størrelse og interiørets stand.', en: 'Depends on boat size and condition of the interior.' } },
+  exterior: { kind: 'range', min: 5500, max: 13500, note: { da: 'Sæsonvask inkl. aftørring. Afhænger af bådens størrelse og stand.', en: 'Seasonal wash incl. drying. Depends on boat size and condition.' } },
+  teak: { kind: 'onRequest', note: { da: 'Efter vurdering af mængden og standen af teak.', en: 'After assessing the amount and condition of the teak.' } },
+};
+
+/** 19800 -> "19.800" (da) or "19,800" (en); fixed separators so server and browser agree. */
+export const formatKr = (n: number, lang: 'da' | 'en') => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'da' ? '.' : ',');
+const kr = (n: number, lang: 'da' | 'en') => (lang === 'da' ? `${formatKr(n, lang)} kr` : `${formatKr(n, lang)} DKK`);
+
+/** The short hint shown under a service in the quote form. */
+export function priceHint(key: ServiceKey, lang: 'da' | 'en') {
+  const g = PRICE_GUIDE[key];
+  const da = lang === 'da';
+  if (g.kind === 'range') return da ? `${formatKr(g.min, lang)}–${formatKr(g.max, lang)} kr` : `${formatKr(g.min, lang)}–${formatKr(g.max, lang)} DKK`;
+  if (g.kind === 'inspection') return da ? 'Pris efter besigtigelse' : 'Price after inspection';
+  if (g.kind === 'onRequest') return da ? 'Pris på forespørgsel' : 'Price on request';
+  const list = g.examples.map((e) => `${e.short} ${da ? 'ca.' : 'approx.'} ${kr(e.price, lang)}`).join(' · ');
+  const pct = Math.round(g.tolerance * 100);
+  return da ? `Eksempler: ${list} (±${pct} %, inkl. vask og keramisk coating)` : `Examples: ${list} (±${pct}%, incl. wash and ceramic coating)`;
+}
+/** The guide prices as short plain-text sentences (FAQ answer and its FAQPage JSON-LD). Built from PRICE_GUIDE, never retyped. */
+export function priceGuideText(lang: 'da' | 'en') {
+  const da = lang === 'da';
+  const range = (k: 'exterior' | 'interior') => {
+    const g = PRICE_GUIDE[k];
+    return g.kind === 'range' ? `${formatKr(g.min, lang)}–${formatKr(g.max, lang)} ${da ? 'kr' : 'DKK'}` : '';
+  };
+  const p = PRICE_GUIDE.polish;
+  const ex = p.kind === 'examples' ? p.examples.map((e) => `${e.short} ${da ? 'ca.' : 'approx.'} ${kr(e.price, lang)}`).join(', ') : '';
+  const pct = p.kind === 'examples' ? Math.round(p.tolerance * 100) : 0;
+  return da
+    ? [
+        `Vejledende priser: Sæsonvask ${range('exterior')}. Indvendig rengøring ${range('interior')}.`,
+        `Polering, eksempler: ${ex}. Hver ±${pct} %, inkl. vask og keramisk coating.`,
+        'Teakrengøring: pris på forespørgsel. Bundbehandling og bundmaling: pris efter besigtigelse.',
+        'Den endelige pris fastsættes efter besigtigelse.',
+      ].join(' ')
+    : [
+        `Guide prices: seasonal wash ${range('exterior')}. Interior cleaning ${range('interior')}.`,
+        `Polishing, examples: ${ex}. Each ±${pct}%, incl. wash and ceramic coating.`,
+        'Teak cleaning: price on request. Bottom treatment and antifouling: price after inspection.',
+        'The final price is set after inspection.',
+      ].join(' ');
+}
 /** boat length bounds in metres */
 export const LENGTH = { min: 2, max: 40 };
 
